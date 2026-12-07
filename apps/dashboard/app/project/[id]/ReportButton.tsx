@@ -16,7 +16,7 @@ export const REPORT_CATEGORIES = [
   { value: "phishing", label: "Phishing" },
   { value: "fake_audit", label: "Fake audit" },
   { value: "impersonation", label: "Impersonation" },
-  { value: "other", label: "Other" },
+  { value: "other", label: "Other" }
 ] as const;
 
 export type ReportCategory = (typeof REPORT_CATEGORIES)[number]["value"];
@@ -28,8 +28,7 @@ export function ReportButton({ contractId }: { contractId: string }) {
   const [evidence, setEvidence] = useState("");
 
   const mutation = useMutation({
-    mutationFn: () =>
-      apiClient.reportAddress({ address: contractId, category, evidence }),
+    mutationFn: () => apiClient.reportAddress({ address: contractId, category, evidence })
   });
 
   if (mutation.isSuccess) {

@@ -1,0 +1,54 @@
+name: Task (contributor-ready)
+description: A scoped, independently shippable piece of work with acceptance criteria. Used for Drips Wave issues.
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why this matters and where it fits (link ARCHITECTURE.md sections where relevant).
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Exactly what to change.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files involved
+      placeholder: |
+        - apps/dashboard/app/...
+        - packages/ui/src/...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] ...
+        - [ ] Tests added/updated (`pnpm test` passes)
+        - [ ] `pnpm format:check && pnpm lint && pnpm type-check && pnpm build` pass
+    validations:
+      required: true
+  - type: textarea
+    id: how-to-test
+    attributes:
+      label: How to test
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+  - type: dropdown
+    id: complexity
+    attributes:
+      label: Suggested complexity
+      options:
+        - Trivial (copy, styling, small fix)
+        - Medium (standard feature / involved fix)
+        - High (complex feature, refactor, integration)

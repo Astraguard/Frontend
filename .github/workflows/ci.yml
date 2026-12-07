@@ -5,17 +5,33 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
 jobs:
   ci:
     runs-on: ubuntu-latest
+    env:
+      # Public, non-secret build-time config (same values as the apps'
+      # .env.example files). Builds validate these are set; tests mock the
+      # API client and never reach this URL.
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_WS_URL: ws://localhost:4000/ws
+      NEXT_PUBLIC_STELLAR_NETWORK: testnet
+      VITE_API_URL: http://localhost:4000
     steps:
       - uses: actions/checkout@v4
 
+      # Version comes from "packageManager" in package.json.
       - uses: pnpm/action-setup@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -23,7 +39,12 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm type-check
+      - run: pnpm test
       - run: pnpm build
 
-      # TODO: add a test job (Playwright e2e per ARCHITECTURE.md §6) once
-      # test suites exist — tracked separately, not part of this scaffold.
+      - name: Upload extension build
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-dist
+          path: apps/extension/dist
+          retention-days: 7

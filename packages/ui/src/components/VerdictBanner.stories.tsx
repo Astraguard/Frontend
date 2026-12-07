@@ -58,8 +58,12 @@ export const Caution: Story = {
 export const Danger: Story = {
   args: {
     verdict: "danger",
-    reasons: ["Flagged for rug pull pattern", "Wallet linked to known scam", "Smart contract exploited"],
-    onOverride: () => console.log("override clicked")
+    reasons: [
+      "Flagged for rug pull pattern",
+      "Wallet linked to known scam",
+      "Smart contract exploited"
+    ],
+    onOverride: action("override clicked")
   }
 };
 
@@ -91,7 +95,7 @@ export const CautionNoReasons: Story = {
 
 export const DangerNoReasons: Story = {
   name: "Danger — no reasons, with override",
-  args: { verdict: "danger", onOverride: () => console.log("override clicked") }
+  args: { verdict: "danger", onOverride: action("override clicked") }
 };
 
 // ─── Width-constraint simulations ────────────────────────────────────────────

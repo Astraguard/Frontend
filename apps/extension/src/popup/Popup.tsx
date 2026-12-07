@@ -5,7 +5,7 @@ import { RiskBadge, brand } from "@astraguard/ui";
 import { env } from "../env";
 
 const client = createAstraguardClient({
-  baseUrl: env.VITE_API_URL,
+  baseUrl: env.VITE_API_URL
 });
 
 const SETTINGS_KEY = "astraguard:settings";

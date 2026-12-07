@@ -9,11 +9,7 @@
 // ES module but we need to run the validation synchronously before Next.js
 // proceeds. Plain inline validation avoids needing to import the lib/env.ts
 // module (which is compiled TS, not raw JS) from the config file.
-const REQUIRED_VARS = [
-  "NEXT_PUBLIC_API_URL",
-  "NEXT_PUBLIC_WS_URL",
-  "NEXT_PUBLIC_STELLAR_NETWORK",
-];
+const REQUIRED_VARS = ["NEXT_PUBLIC_API_URL", "NEXT_PUBLIC_WS_URL", "NEXT_PUBLIC_STELLAR_NETWORK"];
 
 if (process.env.NODE_ENV !== "development") {
   const missing = REQUIRED_VARS.filter((key) => !process.env[key]);
@@ -36,7 +32,7 @@ if (process.env.NODE_ENV !== "development") {
 
 const nextConfig = {
   transpilePackages: ["@astraguard/ui", "@astraguard/api-client"],
-  reactStrictMode: true,
+  reactStrictMode: true
 };
 
 export default nextConfig;

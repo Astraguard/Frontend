@@ -6,7 +6,7 @@ understand before touching any of the apps or packages.
 
 ---
 
-## §1  Repository layout
+## §1 Repository layout
 
 ```
 Frontend/
@@ -27,7 +27,7 @@ individual apps can be filtered with `pnpm --filter @astraguard/<name> <cmd>`.
 
 ---
 
-## §2  Data flow
+## §2 Data flow
 
 ```
 User visits a dApp
@@ -59,9 +59,9 @@ the page's `window` object before dApp scripts run.
 
 ---
 
-## §3  Extension internal design
+## §3 Extension internal design
 
-### 3.1  page-hook.ts — MAIN world intercept
+### 3.1 page-hook.ts — MAIN world intercept
 
 - Runs at `document_start` so the hook is in place before any dApp script
   executes.
@@ -75,7 +75,7 @@ the page's `window` object before dApp scripts run.
 - Has **no** `chrome.*` API access. All communication with the extension
   backend goes through `index.ts`.
 
-### 3.2  index.ts — isolated-world relay
+### 3.2 index.ts — isolated-world relay
 
 - Listens for `scan-request` messages from the page (filtered by the
   `astraguard-page-hook` source tag to reject spoofed messages).
@@ -85,30 +85,30 @@ the page's `window` object before dApp scripts run.
 - Renders a `VerdictBanner` inside a Shadow DOM host so that dApp CSS cannot
   interfere with the UI.
 
-### 3.3  background/index.ts — service worker
+### 3.3 background/index.ts — service worker
 
 - Receives `astraguard:scan` messages and forwards the XDR to the
   `astraguard-backend` REST API.
 - Returns a `ScanResponse` to the content script.
 
-### 3.4  Popup
+### 3.4 Popup
 
 - Provides a toggle to enable/disable scanning (persisted in
   `chrome.storage.sync`).
 
 ---
 
-## §4  Package responsibilities
+## §4 Package responsibilities
 
-| Package | Owns |
-|---|---|
-| `@astraguard/ui` | `VerdictBanner`, `ScoreRing`, `RiskBadge` components; brand tokens (color, spacing) |
+| Package                  | Owns                                                                                         |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| `@astraguard/ui`         | `VerdictBanner`, `ScoreRing`, `RiskBadge` components; brand tokens (color, spacing)          |
 | `@astraguard/api-client` | `ScanResponse`, `Verdict` types; typed `fetch` wrapper for `/scan` and trust-score endpoints |
-| `@astraguard/config` | Shared `tsconfig` bases; shared ESLint flat-config presets |
+| `@astraguard/config`     | Shared `tsconfig` bases; shared ESLint flat-config presets                                   |
 
 ---
 
-## §5  Extension permissions — rationale and Chrome Web Store justification
+## §5 Extension permissions — rationale and Chrome Web Store justification
 
 ### Why `host_permissions: ["https://*/*"]` is required
 
@@ -135,11 +135,11 @@ set that keeps the protection model intact across the full universe of dApps.
 
 ### Why `activeTab` or optional/runtime-requested permissions cannot substitute
 
-| Alternative | Why it fails |
-|---|---|
-| `activeTab` | Granted only on explicit user gesture (clicking the toolbar icon). A `signTransaction` call happens programmatically inside the dApp; the hook must be installed at `document_start`, long before any gesture is possible. `activeTab` fires too late. |
-| `optional_host_permissions` + `chrome.permissions.request` | Requires a user gesture to prompt. A mid-transaction permission prompt would be jarring and almost certainly denied, leaving the user unprotected exactly when they need the scan most. |
-| Domain allowlist | Brittle: requires ongoing maintenance, misses new dApps, and creates a false sense of complete coverage. |
+| Alternative                                                | Why it fails                                                                                                                                                                                                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `activeTab`                                                | Granted only on explicit user gesture (clicking the toolbar icon). A `signTransaction` call happens programmatically inside the dApp; the hook must be installed at `document_start`, long before any gesture is possible. `activeTab` fires too late. |
+| `optional_host_permissions` + `chrome.permissions.request` | Requires a user gesture to prompt. A mid-transaction permission prompt would be jarring and almost certainly denied, leaving the user unprotected exactly when they need the scan most.                                                                |
+| Domain allowlist                                           | Brittle: requires ongoing maintenance, misses new dApps, and creates a false sense of complete coverage.                                                                                                                                               |
 
 ### Chrome Web Store permission justification (copy for the listing)
 
@@ -164,23 +164,23 @@ script on every page.
 
 ---
 
-## §6  Security model and trust boundaries
+## §6 Security model and trust boundaries
 
-| Boundary | Threat | Mitigation |
-|---|---|---|
-| `window.postMessage` between MAIN and isolated worlds | A malicious page script forges a `scan-response` to force `proceed` on a dangerous TX | Messages are filtered by `source` tag (`astraguard-content-script`); the isolated world is the authoritative responder |
-| `window.postMessage` — forged `scan-request` | A page script triggers spurious scans to exhaust the backend or annoy the user | Scan requests are only acted on if they carry `source: "astraguard-page-hook"` and a valid `id`; no sensitive data is returned to the page — only `proceed`/`block` |
-| Shadow DOM for VerdictBanner | dApp CSS overrides the verdict UI to hide a `danger` warning | UI is rendered inside `attachShadow({ mode: "open" })` which is opaque to external stylesheets |
-| Fail-open on relay timeout | A slow or crashed background worker permanently blocks wallet signing | `RELAY_TIMEOUT_MS = 2000` after which the hook resolves with `proceed` and logs a warning |
+| Boundary                                              | Threat                                                                                | Mitigation                                                                                                                                                          |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `window.postMessage` between MAIN and isolated worlds | A malicious page script forges a `scan-response` to force `proceed` on a dangerous TX | Messages are filtered by `source` tag (`astraguard-content-script`); the isolated world is the authoritative responder                                              |
+| `window.postMessage` — forged `scan-request`          | A page script triggers spurious scans to exhaust the backend or annoy the user        | Scan requests are only acted on if they carry `source: "astraguard-page-hook"` and a valid `id`; no sensitive data is returned to the page — only `proceed`/`block` |
+| Shadow DOM for VerdictBanner                          | dApp CSS overrides the verdict UI to hide a `danger` warning                          | UI is rendered inside `attachShadow({ mode: "open" })` which is opaque to external stylesheets                                                                      |
+| Fail-open on relay timeout                            | A slow or crashed background worker permanently blocks wallet signing                 | `RELAY_TIMEOUT_MS = 2000` after which the hook resolves with `proceed` and logs a warning                                                                           |
 
 ---
 
-## §7  Build and tooling
+## §7 Build and tooling
 
 - **Vite + `@crxjs/vite-plugin`** handles manifest processing, content-script
   bundling, and hot-reload in dev mode for the extension.
 - **Turborepo** caches build outputs; `turbo.json` defines the `build → lint →
-  type-check` pipeline.
+type-check` pipeline.
 - **Husky + lint-staged** runs Prettier and ESLint on staged files before every
   commit.
 - **Renovate** (`renovate.json`) automates dependency updates with grouped PRs.

@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in the dashboard, extension, badge, website or a shared package doesn't work as expected.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - dashboard
+        - extension
+        - widgets (badge)
+        - website
+        - ui (packages/ui)
+        - api-client (packages/api-client)
+        - tooling / CI
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. pnpm --filter @astraguard/dashboard dev
+        2. Open http://localhost:3001/project/...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser + version, OS, Node/pnpm versions, wallet extension (e.g. Freighter) version if relevant, commit SHA.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Console output, network errors or screenshots. Never paste secret keys or seed phrases.
+      render: shell

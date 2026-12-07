@@ -19,7 +19,7 @@ interface Env {
 const REQUIRED_VARS = [
   "NEXT_PUBLIC_API_URL",
   "NEXT_PUBLIC_WS_URL",
-  "NEXT_PUBLIC_STELLAR_NETWORK",
+  "NEXT_PUBLIC_STELLAR_NETWORK"
 ] as const;
 
 /**
@@ -57,7 +57,7 @@ function buildEnv(): Env {
   return {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "",
     NEXT_PUBLIC_WS_URL: process.env.NEXT_PUBLIC_WS_URL ?? "",
-    NEXT_PUBLIC_STELLAR_NETWORK: process.env.NEXT_PUBLIC_STELLAR_NETWORK ?? "",
+    NEXT_PUBLIC_STELLAR_NETWORK: process.env.NEXT_PUBLIC_STELLAR_NETWORK ?? ""
   };
 }
 
