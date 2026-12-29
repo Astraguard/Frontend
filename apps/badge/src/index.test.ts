@@ -63,10 +63,17 @@ describe("merchant badge", () => {
     expect(link.target).toBe("_blank");
     expect(link.rel).toBe("noopener noreferrer");
     expect(link.style.color).toBe("rgb(15, 110, 86)"); // #0F6E56
+    expect(container).toHaveAttribute("role", "status");
+    expect(link).toHaveAccessibleName(
+      "Verified by Astraguard, trust score 91 out of 100 (opens in a new tab)"
+    );
+    expect(link.title).toBe(
+      "Verified by Astraguard, trust score 91 out of 100 (opens in a new tab)"
+    );
   });
 
   it("fetches live status without caching, from the default API", async () => {
-    embed({ "data-merchant": "m1" });
+    const script = embed({ "data-merchant": "m1" });
     respondWith({ verdict: "caution", score: 50 });
 
     await loadBadge();
@@ -74,6 +81,9 @@ describe("merchant badge", () => {
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe("https://api.astraguard.io/v1/scores/m1");
     expect(init?.cache).toBe("no-store");
+    expect(script.nextElementSibling!.querySelector("a")).toHaveAccessibleName(
+      "Unverified merchant, trust score 50 out of 100 (opens in a new tab)"
+    );
   });
 
   it("respects data-api-url and data-dashboard-url overrides", async () => {
@@ -90,6 +100,9 @@ describe("merchant badge", () => {
     const link = script.nextElementSibling!.querySelector("a")!;
     expect(link.href).toBe("http://localhost:3001/project/m1");
     expect(link).toHaveTextContent("Flagged by Astraguard · 5");
+    expect(link).toHaveAccessibleName(
+      "Flagged by Astraguard, trust score 5 out of 100 (opens in a new tab)"
+    );
   });
 
   it("renders nothing visible when the status fetch fails", async () => {

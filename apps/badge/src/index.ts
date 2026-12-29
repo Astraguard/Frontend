@@ -66,6 +66,9 @@ function renderBadge(
     "text-decoration:none"
   ].join(";");
   link.textContent = `${LABELS[status.verdict]} · ${status.score}`;
+  const accessibleName = `${LABELS[status.verdict]}, trust score ${status.score} out of 100 (opens in a new tab)`;
+  link.setAttribute("aria-label", accessibleName);
+  link.title = accessibleName;
 
   container.replaceChildren(link);
 }
@@ -99,6 +102,7 @@ async function init(): Promise<void> {
 
   const container = document.createElement("span");
   container.id = `astraguard-badge-${merchantId}`;
+  container.setAttribute("role", "status");
   script.insertAdjacentElement("afterend", container);
 
   try {
